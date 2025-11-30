@@ -1,0 +1,44 @@
+I have a Kalman filter with a state of the form [x, y, A, r, x', y', A']. (A is the area, r is the aspect ratio). The state transition matrix is given by
+
+F = [
+
+                    [1, 0, 0, 0, 1, 0, 0],
+
+                    [0, 1, 0, 0, 0, 1, 0],
+
+                    [0, 0, 1, 0, 0, 0, 1],
+
+                    [0, 0, 0, 1, 0, 0, 0],
+
+                    [0, 0, 0, 0, 1, 0, 0],
+
+                    [0, 0, 0, 0, 0, 1, 0],
+
+                    [0, 0, 0, 0, 0, 0, 1]
+
+                ],
+
+and the measurement matrix is H = diag([1,1,1,1], shape=(4,7)).
+
+
+
+Let w = sqrt(A*r) be the width of the bounding box.
+
+the measurement noise matrix is given by R = diag([wσ_{x,z}, wσ_{x,z}, wσ_{A,z}, σ_{r,z}]), and the process noise matrix is given by 
+
+Q = diag([wσ_{x,s}, wσ_{x,s}, wσ_{A,s}, σ_{r,s}, wσ_{v,s}, wσ_{v,s}, wσ_{vA,s}]) with the modifications Q[0,4] = Q[4,0] = Q[1,5] = Q[5,1] = wσ_{xv,s}, Q[2,6] = Q[6,2] = wσ_{AvA,s}.
+
+
+
+Implement an autotuner that can find the optimal values of σ_{x,s}, σ_{x,s}, σ_{A,s}, σ_{r,s}, σ_{v,s}, σ_{v,s}, σ_{vA,s}, σ_{xv,s}, σ_{AvA,s}, σ_{x,z}, σ_{A,z}, and σ_{r,z} in python. Use whatever libraries will make the task as easy to do correctly as possible. If you cannot install a library that you need that has not been provided, let me know before you continue so that I can provide you with the code. Q and R should not be singular and should not have any non-positive diagonals.
+
+
+
+After it's done tuning, it should plot each measured state on its own 'Measured vs. Predicted' subplot. In a separate plot, it must also plot the residuals for each measured state in its own subplot. You will use these residuals to analyze performance and improve the tuner if something is clearly wrong (i.e, x, y, or A lags too much or r doesn't move that much. the absolute aspect ratio error should never exceed 0.15 (except maybe at the beginning due to a bad initial state estimate, although you should probably just the first state in the csv for that first value), and the absolute area error should consistently be <3000 (some parts where it exceeds this is ok). The x and y should often have an absolute error <1, mostly < 10, and always < 150).
+
+
+I have included the CSV file of measurement data so that you can test it. 'id' is the track id, 'x', 'y', 'A', and 'r' are the measurements, and 'isdet' is whether it was a measurement or a prediction.
+
+
+
+I have also included the entirety of filterpy. Make sure to give me the code itself, or else you will lose me my job. I will be running the code myself to verify that the outputs match.
